@@ -1,5 +1,8 @@
 # Elemental Sandbox
 
+**[Canlı demoyu aç](https://elemental-sandbox-three.vercel.app)**
+
+
 TypeScript ile yazılmış, tarayıcıda çalışan etkileşimli bir parçacık fiziği laboratuvarı. Kumun birikmesini, lavın suyla karşılaştığında taş ve buhar oluşturmasını, elektriğin bir devrede ilerlemesini aynı ızgara üzerinde deneyebilirsin.
 
 ![Elemental Sandbox arayüzünde Yanardağ sahnesi](docs/screenshots/yanardag.png)
@@ -92,4 +95,3 @@ elemental-sandbox/
 ├── tsconfig.json
 └── vite.config.ts
 ```
-
