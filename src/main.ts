@@ -1,6 +1,8 @@
 import { E, elements, World } from './engine'
 import { Renderer } from './renderer'
 import { loadScene, scenes } from './scenes'
+import { bindLocale } from './locale'
+import { english } from './copy'
 import './style.css'
 
 const world = new World()
@@ -8,7 +10,8 @@ const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
   <header class="masthead">
     <div class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>ELEMENTAL<span class="brand-sub">SANDBOX</span></span></div>
-    <div class="header-right"><span><i></i> SİMÜLASYON ÇALIŞIYOR</span><span class="header-divider"></span><span>384 × 216</span></div>
+    <div class="header-actions"><div class="header-right"><span><i></i> SİMÜLASYON ÇALIŞIYOR</span><span class="header-divider"></span><span>384 × 216</span></div>
+      <div class="language-switch" role="group" aria-label="Dil seçimi"><button type="button" data-language="tr" lang="tr">Türkçe</button><button type="button" data-language="en" lang="en">English</button></div></div>
   </header>
   <main>
     <div class="intro"><div><h1>Elemental Sandbox</h1><p>Elementleri bir araya getir, fiziksel tepkimeleri izle.</p></div>
@@ -53,7 +56,11 @@ const heatKey = app.querySelector<HTMLDivElement>('.heat-key')!
 const radiusInput = get<HTMLInputElement>('radius')
 const pauseButton = get('pause')
 const activity = app.querySelector<HTMLSpanElement>('.header-right > span')!
-const formatter = new Intl.NumberFormat('tr-TR')
+const translate = (label: string) => document.documentElement.lang === 'en' ? english[label] ?? label : label
+const local = (tr: string, en: string) => document.documentElement.lang === 'en' ? en : tr
+let formatter = new Intl.NumberFormat('tr-TR')
+let sceneIndex = 0
+let exportStatus: 'JSON' | 'PNG' | 'error' | null = null
 let element = E.Lava
 let radius = radiusInput.valueAsNumber
 let paused = false
@@ -73,19 +80,28 @@ function selectElement(id: E) {
 
 function chooseScene(index: number) {
   loadScene(world, index)
-  get('scene-title').textContent = scenes[index] ?? 'Boş sahne'
+  sceneIndex = index
+  updateSceneTitle()
   for (const button of app.querySelectorAll<HTMLButtonElement>('[data-scene]')) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.scene) === index))
   }
   dirty = true
 }
 
+function updateSceneTitle() {
+  get('scene-title').textContent = scenes[sceneIndex] ? translate(scenes[sceneIndex]) : local('Boş sahne', 'Empty scene')
+}
+
+function updatePlaybackLabels() {
+  pauseButton.textContent = paused ? local('▶   Oynat', '▶   Play') : local('Ⅱ   Duraklat', 'Ⅱ   Pause')
+  activity.lastChild!.textContent = paused ? local(' SİMÜLASYON DURAKLATILDI', ' SIMULATION PAUSED') : local(' SİMÜLASYON ÇALIŞIYOR', ' SIMULATION RUNNING')
+  activity.classList.toggle('is-paused', paused)
+}
+
 function setPaused(value: boolean) {
   paused = value
   accumulator = 0
-  pauseButton.textContent = paused ? '▶   Oynat' : 'Ⅱ   Duraklat'
-  activity.lastChild!.textContent = paused ? ' SİMÜLASYON DURAKLATILDI' : ' SİMÜLASYON ÇALIŞIYOR'
-  activity.classList.toggle('is-paused', paused)
+  updatePlaybackLabels()
 }
 
 function step() {
@@ -163,6 +179,12 @@ window.addEventListener('keydown', event => {
   else if (event.key.toLowerCase() === 't') setThermal(!thermal)
 })
 
+function updateExportStatus() {
+  get('export-status').textContent = exportStatus === 'error'
+    ? local('PNG oluşturulamadı', 'Could not create PNG')
+    : exportStatus ? exportStatus + local(' hazır', ' ready') : ''
+}
+
 function download(blob: Blob, extension: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -170,14 +192,18 @@ function download(blob: Blob, extension: string) {
   link.download = 'elemental-sandbox-' + Date.now() + '.' + extension
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  get('export-status').textContent = extension.toUpperCase() + ' hazır'
+  exportStatus = extension === 'json' ? 'JSON' : 'PNG'
+  updateExportStatus()
 }
 get('json').onclick = () => download(new Blob([world.serialize()], { type: 'application/json' }), 'json')
 get('png').onclick = () => {
   renderer.draw(thermal)
   canvas.toBlob(blob => {
     if (blob) download(blob, 'png')
-    else get('export-status').textContent = 'PNG oluşturulamadı'
+    else {
+      exportStatus = 'error'
+      updateExportStatus()
+    }
   }, 'image/png')
 }
 
@@ -217,6 +243,13 @@ function frame(time: number) {
 
 selectElement(E.Lava)
 chooseScene(0)
-get('count').textContent = formatter.format(world.count)
+bindLocale(app, english, 'elemental-sandbox:language', () => {
+  formatter = new Intl.NumberFormat(local('tr-TR', 'en-US'))
+  get('count').textContent = formatter.format(world.count)
+  heatKey.lastElementChild!.textContent = formatter.format(1200) + ' °C'
+  updateSceneTitle()
+  updatePlaybackLabels()
+  updateExportStatus()
+})
 requestAnimationFrame(frame)
 
