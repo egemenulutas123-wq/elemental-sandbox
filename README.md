@@ -4,6 +4,8 @@
 
 `main` dalına yapılan her push, Vercel üzerinden mevcut canlı demo adresine otomatik olarak dağıtılır.
 
+[Proje portföyünü aç ↗](https://egemen-portfoy.vercel.app)
+
 TypeScript ile yazılmış, tarayıcıda çalışan etkileşimli bir parçacık fiziği laboratuvarı. Kumun birikmesini, lavın suyla karşılaştığında taş ve buhar oluşturmasını, elektriğin bir devrede ilerlemesini aynı ızgara üzerinde deneyebilirsin.
 
 ![Elemental Sandbox arayüzünde Yanardağ sahnesi](docs/screenshots/yanardag.png)
