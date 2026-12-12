@@ -1,7 +1,8 @@
 # Elemental Sandbox
 
-**[Canlı demoyu aç](https://elemental-sandbox-three.vercel.app)**
+[![Canlı demo · Vercel](https://img.shields.io/badge/Canl%C4%B1%20demo-Vercel-171717?style=for-the-badge&logo=vercel&logoColor=white)](https://elemental-sandbox-three.vercel.app)
 
+`main` dalına yapılan her push, Vercel üzerinden mevcut canlı demo adresine otomatik olarak dağıtılır.
 
 TypeScript ile yazılmış, tarayıcıda çalışan etkileşimli bir parçacık fiziği laboratuvarı. Kumun birikmesini, lavın suyla karşılaştığında taş ve buhar oluşturmasını, elektriğin bir devrede ilerlemesini aynı ızgara üzerinde deneyebilirsin.
 
